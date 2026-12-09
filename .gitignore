@@ -1,0 +1,36 @@
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Kubernetes local configuration
+.kube/
+kubeconfig
+kubeconfig.*
+
+# Terraform state and variables
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+
+# Argo CD local configuration
+.argocd/
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.swp
+*.bak

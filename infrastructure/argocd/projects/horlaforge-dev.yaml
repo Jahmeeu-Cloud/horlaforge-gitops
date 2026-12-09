@@ -1,0 +1,25 @@
+
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: horlaforge-dev
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: horlaforge
+spec:
+  description: HorlaForge development application project
+
+  sourceRepos:
+    - git@github.com:Jahmeeu-Cloud/horlaforge-gitops.git
+
+  destinations:
+    - namespace: horlaforge-dev
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist: []
+
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service

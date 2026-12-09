@@ -1,0 +1,102 @@
+# ---------------------------------------------------------
+# HorlaForge Argo CD - Development Configuration
+# Chart: argo/argo-cd
+# Chart version: 10.20.6
+# ---------------------------------------------------------
+
+# Keep Argo CD internal to the Kubernetes cluster.
+server:
+  replicas: 1
+
+  service:
+    type: ClusterIP
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+# Argo CD application controller.
+controller:
+  replicas: 1
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Repository cloning and manifest generation.
+repoServer:
+  replicas: 1
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+# Single Redis instance for development.
+redis:
+  enabled: true
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+redis-ha:
+  enabled: false
+
+# Retain ApplicationSet for future platform automation.
+applicationSet:
+  replicas: 1
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+# Not required for the initial development installation.
+dex:
+  enabled: false
+
+notifications:
+  enabled: false
+
+# ---------------------------------------------------------
+# Argo CD RBAC - Development
+# ---------------------------------------------------------
+
+configs:
+  cm:
+    admin.enabled: true
+
+  rbac:
+    create: true
+
+    policy.default: role:readonly
+
+    policy.matchMode: glob
+
+    scopes: "[groups]"
+
+    policy.csv: |
+      # Developer role: application visibility and synchronization.
+      # No user or group is assigned yet.
+
+      p, role:developer, applications, get, horlaforge-dev/*, allow
+      p, role:developer, applications, sync, horlaforge-dev/*, allow
