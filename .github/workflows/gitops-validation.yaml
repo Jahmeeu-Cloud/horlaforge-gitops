@@ -1,0 +1,64 @@
+name: GitOps Validation
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate GitOps Manifests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Kustomize
+        uses: imranismail/setup-kustomize@v2
+
+      - name: Validate Kustomize builds
+        run: |
+          set -euo pipefail
+
+          directories=(
+            apps/sample-app/base
+            apps/sample-app/overlays/dev
+            apps/sample-app/overlays/prod
+            environments/dev
+            environments/prod
+            infrastructure/argocd/applications/managed
+          )
+
+          for directory in "${directories[@]}"; do
+            echo "========================================"
+            echo "Validating: ${directory}"
+            echo "========================================"
+
+            kustomize build "${directory}" > /dev/null
+
+            echo "PASS: ${directory}"
+          done
+
+      - name: Validate Argo CD YAML manifests
+        run: |
+          set -euo pipefail
+
+          files=(
+            infrastructure/argocd/applications/horlaforge-root-dev.yaml
+            infrastructure/argocd/projects/default.yaml
+            infrastructure/argocd/projects/horlaforge-dev.yaml
+            infrastructure/argocd/projects/horlaforge-root.yaml
+          )
+
+          for file in "${files[@]}"; do
+            echo "Validating YAML syntax: ${file}"
+            ruby -e 'require "yaml"; YAML.load_file(ARGV[0], aliases: true)' "${file}"
+            echo "PASS: ${file}"
+          done
