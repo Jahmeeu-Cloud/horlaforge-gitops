@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: horlaforge-root-dev
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: horlaforge
+spec:
+  project: horlaforge-root
+
+  source:
+    repoURL: git@github.com:Jahmeeu-Cloud/horlaforge-gitops.git
+    targetRevision: main
+    path: infrastructure/argocd/applications/managed
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
