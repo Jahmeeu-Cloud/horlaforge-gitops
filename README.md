@@ -157,6 +157,58 @@ The current configuration includes:
 
 Sensitive credentials and private keys are not stored in this repository.
 
+## Dev Application Deployment Milestone
+
+**Status:** Successfully deployed and verified  
+**Date:** 11 December 2026
+
+The HorlaForge sample application has been successfully deployed to the
+development EKS cluster through the GitHub Actions and Argo CD GitOps
+delivery workflow.
+
+### Verified delivery path
+
+1. The sample application was built into a hardened NGINX container image.
+2. GitHub Actions built and scanned the image with Trivy.
+3. The verified image was published to the private Amazon ECR repository
+   using GitHub Actions OIDC authentication.
+4. The development Kustomize overlay was updated with the immutable
+   image tag.
+5. The GitOps change was committed as `a1a8d50`.
+6. The Argo CD application `horlaforge-sample-dev` was manually synced
+   to the reviewed Git revision.
+7. The application was verified through its Kubernetes Service.
+
+### Deployment verification
+
+| Check | Result |
+|---|---|
+| Argo CD root application | Synced / Healthy |
+| Argo CD sample application | Synced / Healthy |
+| Kubernetes Deployment | 2/2 replicas available |
+| Application pods | 2 Running |
+| Pod restarts | 0 |
+| Container image | Immutable SHA-tagged ECR image |
+| HTTP smoke test | 200 OK |
+| Application content | HorlaForge landing page served |
+| Production deployment | Not performed |
+
+The HTTP test was performed using a temporary local port-forward to
+the `sample-app` Kubernetes Service. The response confirmed NGINX
+1.31.11 served the expected HorlaForge application HTML.
+
+### Operational notes
+
+- The child Argo CD application uses manual synchronization.
+- The development overlay references the immutable ECR image tag.
+- The base Kustomize manifest remains environment-neutral.
+- No production deployment was performed as part of this milestone.
+
+This milestone demonstrates a working application delivery path from
+source code through automated image build and security scanning,
+private container registry publication, GitOps reconciliation, and
+a healthy Kubernetes workload.
+
 ## Validation and Testing
 
 The following checks have been completed successfully.
