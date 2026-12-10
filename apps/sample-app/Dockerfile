@@ -1,4 +1,4 @@
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine3.24
 
 LABEL org.opencontainers.image.title="HorlaForge Sample Application"
 LABEL org.opencontainers.image.description="Sample application for HorlaForge container CI"
