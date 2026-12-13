@@ -5,3 +5,8 @@ namespace: horlaforge-prod
 
 resources:
   - ../../base
+
+images:
+  - name: horlaforge-sample-app
+    newName: 911167903075.dkr.ecr.us-east-1.amazonaws.com/horlaforge-sample-app
+    newTag: a1a8d50cd7fb81d9abcda38a5c2039a050158cdd
