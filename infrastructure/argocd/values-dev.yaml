@@ -84,6 +84,7 @@ notifications:
 configs:
   cm:
     admin.enabled: true
+    resource.respectRBAC: "normal"
 
   rbac:
     create: true

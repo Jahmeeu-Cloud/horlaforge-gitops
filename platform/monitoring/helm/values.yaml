@@ -1,0 +1,90 @@
+crds:
+  enabled: false
+
+alertmanager:
+  enabled: false
+
+windowsMonitoring:
+  enabled: false
+
+global:
+  rbac:
+    create: false
+
+kube-state-metrics:
+  rbac:
+    create: false
+  collectorsExclude:
+    - secrets
+
+grafana:
+  admin:
+    existingSecret: horlaforge-grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+
+  persistence:
+    enabled: true
+    type: sts
+    storageClassName: ebs-gp3
+    accessModes:
+      - ReadWriteOnce
+    size: 5Gi
+
+  rbac:
+    create: false
+
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: default
+          orgId: 1
+          folder: ""
+          type: file
+          disableDeletion: false
+          editable: false
+          options:
+            path: /var/lib/grafana/dashboards/default
+
+  dashboardsConfigMaps:
+    default: horlaforge-monitoring-kube-grafana-overview
+
+  extraConfigmapMounts:
+    - name: grafana-datasources
+      mountPath: /etc/grafana/provisioning/datasources/datasource.yaml
+      subPath: datasource.yaml
+      configMap: horlaforge-monitoring-kube-grafana-datasource
+      readOnly: true
+
+  sidecar:
+    datasources:
+      enabled: false
+      defaultDatasourceEnabled: false
+
+  forceDeployDatasources: true
+
+  additionalDataSources:
+    - name: Prometheus
+      uid: prometheus
+      type: prometheus
+      access: proxy
+      url: http://horlaforge-monitoring-kube-prometheus.horlaforge-monitoring.svc:9090
+      isDefault: true
+      editable: false
+
+prometheusOperator:
+  namespaces:
+    releaseNamespace: true
+
+prometheus:
+  prometheusSpec:
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: ebs-gp3
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 20Gi

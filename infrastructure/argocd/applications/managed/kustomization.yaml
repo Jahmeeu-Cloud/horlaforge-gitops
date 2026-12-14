@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - horlaforge-sample-dev.yaml
   - horlaforge-sample-prod.yaml
+  - horlaforge-monitoring.yaml

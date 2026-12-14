@@ -34,6 +34,8 @@ jobs:
             environments/dev
             environments/prod
             infrastructure/argocd/applications/managed
+            infrastructure/argocd/projects
+            platform/monitoring
           )
 
           for directory in "${directories[@]}"; do
@@ -55,6 +57,10 @@ jobs:
             infrastructure/argocd/projects/default.yaml
             infrastructure/argocd/projects/horlaforge-dev.yaml
             infrastructure/argocd/projects/horlaforge-root.yaml
+            infrastructure/argocd/applications/managed/horlaforge-monitoring.yaml
+            infrastructure/argocd/projects/horlaforge-monitoring.yaml
+            infrastructure/argocd/projects/horlaforge-prod.yaml
+            infrastructure/argocd/repositories/prometheus-community.yaml
           )
 
           for file in "${files[@]}"; do

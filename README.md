@@ -112,19 +112,23 @@ infrastructure/argocd/applications/managed/
 
 It manages the child Application definitions stored in that directory.
 
-### Child Application
+### Child Applications
 
-`horlaforge-sample-dev`
+**Development: `horlaforge-sample-dev`**
 
-The child Application monitors:
+Monitors:
 
-```text
-environments/dev/
-```
+`environments/dev/`
 
-It deploys the sample application's Kubernetes resources into the development namespace.
+Deploys the sample application into the development namespace.
 
-This separates application lifecycle management from the application manifests themselves.
+**Production: `horlaforge-sample-prod`**
+
+Monitors:
+
+`environments/prod/`
+
+Deploys the sample application into the production namespace. Production synchronization is manual and requires explicit approval.
 
 ## Application Configuration
 
@@ -138,7 +142,7 @@ Its Kubernetes configuration includes:
 - A dedicated development namespace.
 - Kustomize overlays for environment-specific configuration.
 
-The production overlay and environment configuration are prepared in the repository but are not currently deployed.
+Separate development and production overlays are maintained. Both environments have successfully received the sample application through controlled Argo CD synchronization.
 
 ## Argo CD Security and Access Controls
 
@@ -191,7 +195,7 @@ delivery workflow.
 | Container image | Immutable SHA-tagged ECR image |
 | HTTP smoke test | 200 OK |
 | Application content | HorlaForge landing page served |
-| Production deployment | Not performed |
+| Production deployment | Completed separately on 13 December 2026 |
 
 The HTTP test was performed using a temporary local port-forward to
 the `sample-app` Kubernetes Service. The response confirmed NGINX
@@ -202,7 +206,6 @@ the `sample-app` Kubernetes Service. The response confirmed NGINX
 - The child Argo CD application uses manual synchronization.
 - The development overlay references the immutable ECR image tag.
 - The base Kustomize manifest remains environment-neutral.
-- No production deployment was performed as part of this milestone.
 
 This milestone demonstrates a working application delivery path from
 source code through automated image build and security scanning,
@@ -239,7 +242,7 @@ Application configuration is version-controlled. This improves traceability and 
 
 Development and production configurations use separate Kustomize overlays and environment entry points.
 
-Production deployment is intentionally deferred until the development delivery workflow is fully validated.
+Development and production use separate EKS clusters, Argo CD Applications, namespaces, and Kustomize overlays. Production synchronization requires an explicit manual approval step.
 
 ### Manual Synchronization
 
@@ -263,16 +266,33 @@ Separate projects are used to limit which repositories, destinations, and resour
 - App-of-Apps parent Application.
 - Successful parent-to-child Application adoption.
 - Successful sample application deployment and HTTP validation.
+- GitHub Actions CI build and container security scanning.
+- Amazon ECR image publishing.
+- Immutable image versioning.
+- Successful development and production GitOps deployments.
+- Manual production image promotion and synchronization.
+- Production rollout and HTTP smoke-test verification.
+- Production deployment evidence and promotion documentation.
+
 
 **Planned**
 
-- GitHub Actions CI pipeline integration.
-- Automated image build and publishing.
-- Container registry integration.
-- Image version promotion through Git.
-- Deployment rollback workflow.
-- Production GitOps deployment.
+- Deployment rollback workflow and validation.
+- Monitoring, metrics, dashboards, and alerting.
 - Additional policy and security controls.
+- Production readiness review and final demonstration.
+
+## Production Deployment Documentation
+
+The first production deployment was completed and verified on
+13 December 2026.
+
+- [Production Deployment Evidence](docs/production-deployment-2026-12-13.md)
+- [Production Promotion Procedure](docs/production-promotion.md)
+
+The promotion procedure documents the controlled workflow from
+successful CI and image publication through reviewed GitOps changes,
+manual Argo CD synchronization, and production verification.
 
 ## What This Project Demonstrates
 

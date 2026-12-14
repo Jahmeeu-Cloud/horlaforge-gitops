@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: horlaforge-monitoring
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: horlaforge
+spec:
+  description: Restricted project for HorlaForge centralized monitoring workloads
+
+  sourceRepos:
+    - git@github.com:Jahmeeu-Cloud/horlaforge-gitops.git
+    - https://prometheus-community.github.io/helm-charts
+
+  destinations:
+    - namespace: horlaforge-monitoring
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist:
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: apps
+      kind: DaemonSet
+    - group: apps
+      kind: StatefulSet
+    - group: batch
+      kind: Job
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Pod
+    - group: ""
+      kind: Secret
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ServiceAccount
+    - group: monitoring.coreos.com
+      kind: Prometheus
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor

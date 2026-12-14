@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: horlaforge-prod
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: horlaforge
+
+spec:
+  description: Restricted production deployment project for HorlaForge.
+
+  sourceRepos:
+    - git@github.com:Jahmeeu-Cloud/horlaforge-gitops.git
+
+  destinations:
+    - namespace: horlaforge-prod
+      server: https://CBF9D94D7FA9FBB9986A5F1B9378B99E.gr7.us-east-1.eks.amazonaws.com
+
+  clusterResourceWhitelist: []
+
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
