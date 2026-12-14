@@ -15,6 +15,8 @@ spec:
   destinations:
     - namespace: horlaforge-monitoring
       server: https://kubernetes.default.svc
+    - namespace: kube-system
+      server: https://kubernetes.default.svc
 
   clusterResourceWhitelist:
     - group: admissionregistration.k8s.io
