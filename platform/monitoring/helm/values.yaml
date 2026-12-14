@@ -58,6 +58,11 @@ grafana:
       readOnly: true
 
   sidecar:
+    dashboards:
+      enabled: true
+      resource: configmap
+      searchNamespace: ALL
+
     datasources:
       enabled: false
       defaultDatasourceEnabled: false
