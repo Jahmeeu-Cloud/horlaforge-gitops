@@ -5,14 +5,16 @@ on:
     branches:
       - main
     paths:
-      - "apps/sample-app/**"
+      - "apps/sample-app/Dockerfile"
+      - "apps/sample-app/index.html"
       - ".github/workflows/container-ci.yaml"
 
   push:
     branches:
       - main
     paths:
-      - "apps/sample-app/**"
+      - "apps/sample-app/Dockerfile"
+      - "apps/sample-app/index.html"
       - ".github/workflows/container-ci.yaml"
 
 permissions:
@@ -112,3 +114,158 @@ jobs:
       - name: Push scanned image to ECR
         run: |
           docker push "${ECR_REGISTRY}/${ECR_REPOSITORY}:${GITHUB_SHA}"
+
+  promote-dev:
+    name: Create Dev Image Promotion PR
+    runs-on: ubuntu-latest
+    needs: publish-to-ecr
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout triggering commit
+        uses: actions/checkout@v4
+
+      - name: Set up Kustomize
+        uses: imranismail/setup-kustomize@v2
+
+      - name: Update dev image tag
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          path = Path("apps/sample-app/overlays/dev/kustomization.yaml")
+          content = path.read_text()
+          image_tag = os.environ["IMAGE_TAG"]
+
+          if not re.fullmatch(r"[0-9a-f]{40}", image_tag):
+              raise SystemExit("Invalid image SHA.")
+
+          pattern = r"(?m)^(\s*newTag:\s*)[0-9a-f]{40}\s*$"
+          updated, count = re.subn(
+              pattern,
+              lambda match: match.group(1) + image_tag,
+              content,
+          )
+
+          if count != 1:
+              raise SystemExit(
+                  f"Expected exactly one SHA-tagged newTag; found {count}."
+              )
+
+          path.write_text(updated)
+          print(f"Updated dev image tag to {image_tag}")
+          PY
+
+      - name: Validate Kustomize builds
+        run: |
+          set -euo pipefail
+
+          directories=(
+            apps/sample-app/base
+            apps/sample-app/overlays/dev
+            apps/sample-app/overlays/prod
+            environments/dev
+            environments/prod
+            infrastructure/argocd/applications/managed
+            infrastructure/argocd/projects
+            platform/monitoring
+          )
+
+          for directory in "${directories[@]}"; do
+            echo "========================================"
+            echo "Validating: ${directory}"
+            echo "========================================"
+
+            kustomize build "${directory}" > /dev/null
+
+            echo "PASS: ${directory}"
+          done
+
+      - name: Validate Argo CD YAML manifests
+        run: |
+          set -euo pipefail
+
+          files=(
+            infrastructure/argocd/applications/horlaforge-root-dev.yaml
+            infrastructure/argocd/projects/default.yaml
+            infrastructure/argocd/projects/horlaforge-dev.yaml
+            infrastructure/argocd/projects/horlaforge-root.yaml
+            infrastructure/argocd/applications/managed/horlaforge-monitoring.yaml
+            infrastructure/argocd/projects/horlaforge-monitoring.yaml
+            infrastructure/argocd/projects/horlaforge-prod.yaml
+            infrastructure/argocd/repositories/prometheus-community.yaml
+          )
+
+          for file in "${files[@]}"; do
+            echo "Validating YAML syntax: ${file}"
+            ruby -e 'require "yaml"; YAML.load_file(ARGV[0], aliases: true)' "${file}"
+            echo "PASS: ${file}"
+          done
+
+      - name: Validate dev image reference
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          kustomize build environments/dev > /tmp/dev-environment.yaml
+
+          expected_image="${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+          grep -F "image: ${expected_image}" /tmp/dev-environment.yaml
+
+          echo "PASS: rendered dev image uses the published SHA."
+
+      - name: Create dev promotion pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          branch="promotion/dev-${IMAGE_TAG}"
+
+          existing_pr="$(gh pr list \
+            --head "${GITHUB_REPOSITORY_OWNER}:${branch}" \
+            --state all \
+            --json url \
+            --jq '.[0].url // empty')"
+
+          if [ -n "${existing_pr}" ]; then
+            echo "A promotion PR already exists for this image: ${existing_pr}"
+            exit 0
+          fi
+
+          if git diff --quiet -- apps/sample-app/overlays/dev/kustomization.yaml; then
+            echo "Dev overlay already references this image SHA; nothing to promote."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git switch -c "${branch}"
+          git add apps/sample-app/overlays/dev/kustomization.yaml
+          git commit -m "chore(dev): promote sample app image ${IMAGE_TAG}"
+          git push origin "${branch}"
+
+          gh pr create \
+            --base main \
+            --head "${branch}" \
+            --title "chore(dev): promote sample app image ${IMAGE_TAG}" \
+            --body "## Dev image promotion
+
+          - Image: \`${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}\`
+          - Source: successful container build, Trivy scan, and ECR publish.
+          - Validation: all GitOps Kustomize builds, Argo CD YAML syntax checks, and the dev image-reference check passed.
+
+          This PR updates the dev overlay only. Production is unchanged."
