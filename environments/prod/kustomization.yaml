@@ -3,3 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../apps/sample-app/overlays/prod
+  - storage/ebs-gp3-storageclass.yaml
