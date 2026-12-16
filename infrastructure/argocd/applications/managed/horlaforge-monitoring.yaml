@@ -27,5 +27,8 @@ spec:
     namespace: horlaforge-monitoring
 
   syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false
     syncOptions:
       - CreateNamespace=false
