@@ -22,6 +22,10 @@ spec:
       targetRevision: main
       ref: values
 
+    - repoURL: git@github.com:Jahmeeu-Cloud/horlaforge-gitops.git
+      targetRevision: main
+      path: platform/monitoring/grafana-rbac
+
   destination:
     server: https://kubernetes.default.svc
     namespace: horlaforge-monitoring

@@ -49,3 +49,7 @@ spec:
       kind: PrometheusRule
     - group: monitoring.coreos.com
       kind: ServiceMonitor
+    - group: rbac.authorization.k8s.io
+      kind: Role
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding

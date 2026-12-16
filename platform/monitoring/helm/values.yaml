@@ -61,7 +61,7 @@ grafana:
     dashboards:
       enabled: true
       resource: configmap
-      searchNamespace: ALL
+      searchNamespace: horlaforge-monitoring
 
     datasources:
       enabled: false
