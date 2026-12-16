@@ -16,7 +16,9 @@ spec:
     - namespace: horlaforge-prod
       server: https://CBF9D94D7FA9FBB9986A5F1B9378B99E.gr7.us-east-1.eks.amazonaws.com
 
-  clusterResourceWhitelist: []
+  clusterResourceWhitelist:
+    - group: storage.k8s.io
+      kind: StorageClass
 
   namespaceResourceWhitelist:
     - group: apps

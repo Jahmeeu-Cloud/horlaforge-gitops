@@ -59,11 +59,22 @@ horlaforge-gitops/
 │       ├── applications/
 │       │   ├── horlaforge-root-dev.yaml
 │       │   └── managed/
-│       │       ├── kustomization.yaml
-│       │       └── horlaforge-sample-dev.yaml
+│       │       ├── horlaforge-monitoring.yaml
+│       │       ├── horlaforge-projects.yaml
+│       │       ├── horlaforge-sample-dev.yaml
+│       │       ├── horlaforge-sample-prod.yaml
+│       │       └── kustomization.yaml
 │       ├── projects/
-│       │   ├── horlaforge-dev.yaml
-│       │   └── horlaforge-root.yaml
+│       │   ├── default.yaml
+│       │   ├── horlaforge-root.yaml
+│       │   ├── kustomization.yaml
+│       │   └── managed/
+│       │       ├── horlaforge-dev.yaml
+│       │       ├── horlaforge-monitoring.yaml
+│       │       ├── horlaforge-prod.yaml
+│       │       └── kustomization.yaml
+│       ├── repositories/
+│       │   └── prometheus-community.yaml
 │       └── values-dev.yaml
 │
 └── README.md

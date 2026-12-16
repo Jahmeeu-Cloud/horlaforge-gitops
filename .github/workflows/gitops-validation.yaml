@@ -55,11 +55,12 @@ jobs:
           files=(
             infrastructure/argocd/applications/horlaforge-root-dev.yaml
             infrastructure/argocd/projects/default.yaml
-            infrastructure/argocd/projects/horlaforge-dev.yaml
+            infrastructure/argocd/projects/managed/horlaforge-dev.yaml
             infrastructure/argocd/projects/horlaforge-root.yaml
             infrastructure/argocd/applications/managed/horlaforge-monitoring.yaml
-            infrastructure/argocd/projects/horlaforge-monitoring.yaml
-            infrastructure/argocd/projects/horlaforge-prod.yaml
+            infrastructure/argocd/applications/managed/horlaforge-projects.yaml
+            infrastructure/argocd/projects/managed/horlaforge-monitoring.yaml
+            infrastructure/argocd/projects/managed/horlaforge-prod.yaml
             infrastructure/argocd/repositories/prometheus-community.yaml
           )
 

@@ -4,6 +4,3 @@ kind: Kustomization
 resources:
   - default.yaml
   - horlaforge-root.yaml
-  - horlaforge-dev.yaml
-  - horlaforge-monitoring.yaml
-  - horlaforge-prod.yaml

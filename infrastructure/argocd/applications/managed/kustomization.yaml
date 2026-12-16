@@ -5,3 +5,4 @@ resources:
   - horlaforge-sample-dev.yaml
   - horlaforge-sample-prod.yaml
   - horlaforge-monitoring.yaml
+  - horlaforge-projects.yaml
