@@ -9,4 +9,4 @@ resources:
 images:
   - name: horlaforge-sample-app
     newName: 911167903075.dkr.ecr.us-east-1.amazonaws.com/horlaforge-sample-app
-    newTag: d9cfdc1cd469138425a17845e0f37c928f33bf3d
+    newTag: 857f2139c0d901bcc088fe277c9bc144eba3f719
