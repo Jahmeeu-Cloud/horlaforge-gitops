@@ -38,3 +38,20 @@ prometheus:
           resources:
             requests:
               storage: 20Gi
+
+# EKS-managed control-plane components are not exposed as ordinary
+# in-cluster services for this monitoring deployment.
+coreDns:
+  enabled: false
+
+kubeControllerManager:
+  enabled: false
+
+kubeEtcd:
+  enabled: false
+
+kubeProxy:
+  enabled: false
+
+kubeScheduler:
+  enabled: false
