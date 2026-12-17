@@ -1,0 +1,40 @@
+crds:
+  enabled: false
+
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    replicas: 1
+
+windowsMonitoring:
+  enabled: false
+
+global:
+  rbac:
+    create: false
+
+kube-state-metrics:
+  rbac:
+    create: false
+  collectorsExclude:
+    - secrets
+
+grafana:
+  enabled: false
+
+prometheusOperator:
+  namespaces:
+    releaseNamespace: true
+
+prometheus:
+  prometheusSpec:
+    replicas: 1
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: ebs-gp3
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 20Gi
