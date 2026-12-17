@@ -3,3 +3,6 @@ kind: Kustomization
 
 resources:
   - prometheus-operator-crds.yaml
+
+commonAnnotations:
+  argocd.argoproj.io/sync-options: ServerSideApply=true
