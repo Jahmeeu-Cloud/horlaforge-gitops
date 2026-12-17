@@ -6,3 +6,5 @@ resources:
   - horlaforge-sample-prod.yaml
   - horlaforge-monitoring.yaml
   - horlaforge-projects.yaml
+  - horlaforge-monitoring-crds-prod.yaml
+  - horlaforge-monitoring-prod.yaml

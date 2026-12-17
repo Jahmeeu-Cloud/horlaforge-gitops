@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: horlaforge-monitoring-crds-prod
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: horlaforge
+
+spec:
+  project: horlaforge-monitoring-crds-prod
+
+  source:
+    repoURL: git@github.com:Jahmeeu-Cloud/horlaforge-gitops.git
+    targetRevision: main
+    path: platform/monitoring/crds
+
+  destination:
+    server: https://CBF9D94D7FA9FBB9986A5F1B9378B99E.gr7.us-east-1.eks.amazonaws.com
+    namespace: horlaforge-monitoring
+
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
+      - Prune=false
+      - CreateNamespace=false

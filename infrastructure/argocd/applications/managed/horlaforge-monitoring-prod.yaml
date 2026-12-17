@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: horlaforge-monitoring-prod
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: horlaforge
+
+spec:
+  project: horlaforge-monitoring-prod
+
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: 96.2.1
+      helm:
+        releaseName: horlaforge-monitoring
+        valueFiles:
+          - $values/platform/monitoring/helm/values-prod.yaml
+
+    - repoURL: git@github.com:Jahmeeu-Cloud/horlaforge-gitops.git
+      targetRevision: main
+      ref: values
+
+    - repoURL: git@github.com:Jahmeeu-Cloud/horlaforge-gitops.git
+      targetRevision: main
+      path: platform/monitoring/rbac
+
+    - repoURL: git@github.com:Jahmeeu-Cloud/horlaforge-gitops.git
+      targetRevision: main
+      path: platform/monitoring/namespace
+
+  destination:
+    server: https://CBF9D94D7FA9FBB9986A5F1B9378B99E.gr7.us-east-1.eks.amazonaws.com
+    namespace: horlaforge-monitoring
+
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=false
