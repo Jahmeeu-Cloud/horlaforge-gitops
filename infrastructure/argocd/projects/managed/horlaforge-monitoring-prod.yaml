@@ -1,0 +1,66 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: horlaforge-monitoring-prod
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: horlaforge
+spec:
+  description: Restricted Production monitoring workloads.
+
+  sourceRepos:
+    - git@github.com:Jahmeeu-Cloud/horlaforge-gitops.git
+    - https://prometheus-community.github.io/helm-charts
+
+  destinations:
+    - namespace: horlaforge-monitoring
+      server: https://CBF9D94D7FA9FBB9986A5F1B9378B99E.gr7.us-east-1.eks.amazonaws.com
+    - namespace: kube-system
+      server: https://CBF9D94D7FA9FBB9986A5F1B9378B99E.gr7.us-east-1.eks.amazonaws.com
+
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+      name: horlaforge-monitoring
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: horlaforge-monitoring-*
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+      name: horlaforge-monitoring-*
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      name: horlaforge-monitoring-kube-admission
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      name: horlaforge-monitoring-kube-admission
+
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: apps
+      kind: DaemonSet
+    - group: apps
+      kind: StatefulSet
+    - group: batch
+      kind: Job
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Secret
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ServiceAccount
+    - group: monitoring.coreos.com
+      kind: Alertmanager
+    - group: monitoring.coreos.com
+      kind: Prometheus
+    - group: monitoring.coreos.com
+      kind: PrometheusRule
+    - group: monitoring.coreos.com
+      kind: ServiceMonitor
+    - group: rbac.authorization.k8s.io
+      kind: Role
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding

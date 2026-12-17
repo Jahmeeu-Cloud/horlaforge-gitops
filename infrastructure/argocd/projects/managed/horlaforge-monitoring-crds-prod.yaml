@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: horlaforge-monitoring-crds-prod
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: horlaforge
+spec:
+  description: Restricted Production Prometheus Operator CRD bootstrap.
+
+  sourceRepos:
+    - git@github.com:Jahmeeu-Cloud/horlaforge-gitops.git
+
+  destinations:
+    - namespace: horlaforge-monitoring
+      server: https://CBF9D94D7FA9FBB9986A5F1B9378B99E.gr7.us-east-1.eks.amazonaws.com
+
+  clusterResourceWhitelist:
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+
+  namespaceResourceWhitelist: []
